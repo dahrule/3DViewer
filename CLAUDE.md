@@ -15,6 +15,27 @@ The test document is the source of truth for scope: build only what it names.
 - Editor: VS Code with the Unity extension
 - **No third-party assets or libraries.** Packages published by Unity are allowed.
 
+## Models – generic rules (must work for ANY future model)
+- Never rely on part names, part count or part order. Every `MeshFilter` under the loaded
+  model is a "part".
+- Never assume the model is centred, or its size. Compute centre and size from the combined
+  renderer bounds, centre the model under `ModelRoot` in code.
+- Derive size-dependent values (camera framing distance, zoom limits, pan speed, snap search
+  radius in world units) from the model bounds, not from constants.
+- Colliders are added in code (`MeshCollider` per part), on the `Model` layer.
+- Meshes may have duplicated vertices at sharp edges: merge by position before extracting
+  corners/edges.
+- Units and up-axis cannot be read from an OBJ: treat them as per-model settings, not code.
+
+## Test model: B1007 (this model only – use to check results, never hard-code)
+- `Assets/_Project/Models/B1007.obj`, units = metres (no scale change), Y-up
+- Read/Write ON, Generate Colliders OFF
+- 15 parts named `product-...-body`
+- Beam length along X (≈7.3 m overall), plates extend along Z
+- Design reference: 6830 mm between the two end-plate points in the design screenshot
+- Start view = top view: camera looks straight down (-Y); the camera never rotates.
+- Scene: `ModelRoot` (rotates) > `B1007` + `Measurements`
+
 ## How we work
 - We build the app **one section at a time**. Only write code for the current section.
   Do not add features, classes or "nice to haves" from later sections unless asked.
@@ -61,7 +82,7 @@ Rules:
 - Units: 1 Unity unit = 1 metre; display distances in mm.
 
 ## Progress
-- [ ] 1 Project setup & scene skeleton
+- [x] 1 Project setup & scene skeleton
 - [ ] 2 Model, camera, pan & zoom
 - [ ] 3 Rotation & automatic pivot
 - [ ] 4 Static UI layout
