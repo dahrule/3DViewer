@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -15,6 +16,7 @@ public class NavigationController : MonoBehaviour
 
     [SerializeField] private CameraController cameraController;
     [SerializeField] private ModelController modelController;
+    [SerializeField] private AutoPivot autoPivot;
     [SerializeField] private Mode mode = Mode.Move;
 
     [Tooltip("Degrees the model turns per pixel of mouse movement.")]
@@ -24,12 +26,17 @@ public class NavigationController : MonoBehaviour
     private Vector2 lastPointerPosition; // for rotate: how far the mouse moved since last frame
     private Vector3 pivot;               // for rotate: the point the model turns around (fixed during a drag)
 
+    /// <summary>Announced when a rotate drag starts / ends (the pivot marker listens).</summary>
+    public event Action RotateStarted;
+    public event Action RotateEnded;
+
     public Mode CurrentMode => mode;
 
     private void Awake()
     {
         if (cameraController == null) Debug.LogError("[Nav] Camera Controller is not assigned.");
         if (modelController == null) Debug.LogError("[Nav] Model Controller is not assigned.");
+        if (autoPivot == null) Debug.LogError("[Nav] Auto Pivot is not assigned.");
     }
 
     public void SetMode(Mode newMode)
@@ -52,10 +59,11 @@ public class NavigationController : MonoBehaviour
                 break;
 
             case Mode.Rotate:
-                // Step 2.4 replaces this with the automatic pivot.
-                // For now: the model's centre, which is ModelRoot's position.
-                pivot = modelController.transform.position;
+                // Pick the pivot once, at the start of the drag. It stays fixed until release,
+                // so the rotation never wobbles.
+                pivot = autoPivot.ChoosePivot();
                 Debug.Log($"[Nav] Rotate started around {pivot}");
+                RotateStarted?.Invoke();
                 break;
         }
 
@@ -78,6 +86,11 @@ public class NavigationController : MonoBehaviour
 
     public void EndDrag(Vector2 screenPosition)
     {
+        if (dragMode == Mode.Rotate)
+        {
+            RotateEnded?.Invoke();
+        }
+
         Debug.Log($"[Nav] {dragMode} ended");
     }
 
