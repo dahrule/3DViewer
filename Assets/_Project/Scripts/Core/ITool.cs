@@ -4,16 +4,10 @@ namespace Viewer.Core
 {
     /// <summary>
     /// A tool from the left rail. Plain C#; it gets its dependencies through its constructor.
-    /// Step 1 only defines the contract so InputRouter can offer input to "the open tool first".
-    /// ToolController and ActiveSlot arrive in Step 2.
+    /// Enter and Exit come from IActivatable, so ToolController can hold tools in an ActiveSlot.
     /// </summary>
-    public interface ITool
+    public interface ITool : IActivatable
     {
-        void Enter();
-
-        /// <summary>Cancels unfinished work. Finished work stays.</summary>
-        void Exit();
-
         /// <summary>
         /// Return true to own the whole press-drag-release gesture.
         /// Ownership is decided once, here, so a press can never both place a point and move the view.

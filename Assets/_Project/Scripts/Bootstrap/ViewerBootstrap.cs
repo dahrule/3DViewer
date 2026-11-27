@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 using Viewer.Core;
 using Viewer.InputRouting;
 using Viewer.Navigation;
+using Viewer.Tools;
+using Viewer.Tools.Mock;
 using Viewer.UI.Presenters;
 using Viewer.UI.Views;
 
@@ -24,9 +26,15 @@ namespace Viewer.Bootstrap
         [Header("Input")]
         [SerializeField] private InputActionAsset inputActions;
 
+        [Header("Tools")]
+        [Tooltip("The rail, top to bottom: Camber, Visuals, Measure, Capture.")]
+        [SerializeField] private ToolDefinition[] railTools;
+
         [Header("UI")]
         [SerializeField] private HeaderView headerView;
         [SerializeField] private NavModeTabsView navModeTabsView;
+        [SerializeField] private ToolRailView toolRailView;
+        [SerializeField] private MessagePanelView messagePanelView;
 
         [Header("Tuning")]
         [SerializeField] private NavigationSettings navigationSettings = new NavigationSettings();
@@ -53,12 +61,20 @@ namespace Viewer.Bootstrap
             var navigation = new NavigationController(dragBehaviours, NavMode.Move,
                 cameraRig, modelRoot, pivot, navigationSettings);
 
-            // Step 2 replaces "() => null" with "() => tools.Current".
-            _input = new InputRouter(inputActions, navigation, openTool: () => null);
+            var tools = new ToolController();
+            // Step 3 registers the real Measure tool here, before the mock fill-in below.
+            foreach (var definition in railTools)
+            {
+                if (!tools.IsRegistered(definition)) tools.Register(definition, new MockTool(definition));
+            }
+
+            _input = new InputRouter(inputActions, navigation, openTool: () => tools.Current);
 
             // Presenters stay alive through the view and service events they subscribe to.
             new HeaderPresenter(headerView, reset);
             new NavModePresenter(navModeTabsView, navigation);
+            new ToolRailPresenter(toolRailView, tools, railTools);
+            new ToolPanelPresenter(messagePanelView, tools);
         }
 
         // Services and the router are plain C#; the bootstrap forwards the frame tick.
