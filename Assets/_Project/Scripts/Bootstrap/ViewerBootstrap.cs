@@ -5,6 +5,7 @@ using Viewer.Core;
 using Viewer.InputRouting;
 using Viewer.Navigation;
 using Viewer.Tools;
+using Viewer.Tools.Measure;
 using Viewer.Tools.Mock;
 using Viewer.UI.Presenters;
 using Viewer.UI.Views;
@@ -30,10 +31,17 @@ namespace Viewer.Bootstrap
         [Tooltip("The rail, top to bottom: Camber, Visuals, Measure, Capture.")]
         [SerializeField] private ToolDefinition[] railTools;
 
+        [Tooltip("The rail entry that gets the real Measure tool. Must also be in Rail Tools.")]
+        [SerializeField] private ToolDefinition measureToolDefinition;
+
+        [Tooltip("Measure panel buttons, top to bottom. The first is the default mode (Custom).")]
+        [SerializeField] private ModeDefinition[] measureModes;
+
         [Header("UI")]
         [SerializeField] private HeaderView headerView;
         [SerializeField] private NavModeTabsView navModeTabsView;
         [SerializeField] private ToolRailView toolRailView;
+        [SerializeField] private ToolPanelView toolPanelView;
         [SerializeField] private MessagePanelView messagePanelView;
 
         [Header("Tuning")]
@@ -61,8 +69,17 @@ namespace Viewer.Bootstrap
             var navigation = new NavigationController(dragBehaviours, NavMode.Move,
                 cameraRig, modelRoot, pivot, navigationSettings);
 
+            // Measure: real modes are registered first (Custom arrives in a later part);
+            // every mode still without a behaviour gets a mock.
+            var measure = new MeasureTool(measureModes);
+            foreach (var mode in measureModes)
+            {
+                if (!measure.IsRegistered(mode)) measure.Register(mode, new MockMeasureMode(mode));
+            }
+
+            // Tools: real tools first, then a mock for every rail entry still without one.
             var tools = new ToolController();
-            // Step 3 registers the real Measure tool here, before the mock fill-in below.
+            tools.Register(measureToolDefinition, measure);
             foreach (var definition in railTools)
             {
                 if (!tools.IsRegistered(definition)) tools.Register(definition, new MockTool(definition));
@@ -74,7 +91,7 @@ namespace Viewer.Bootstrap
             new HeaderPresenter(headerView, reset);
             new NavModePresenter(navModeTabsView, navigation);
             new ToolRailPresenter(toolRailView, tools, railTools);
-            new ToolPanelPresenter(messagePanelView, tools);
+            new ToolPanelPresenter(toolPanelView, messagePanelView, tools);
         }
 
         // Services and the router are plain C#; the bootstrap forwards the frame tick.

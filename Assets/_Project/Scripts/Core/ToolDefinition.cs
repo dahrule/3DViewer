@@ -10,7 +10,7 @@ namespace Viewer.Core
     [CreateAssetMenu(menuName = "Viewer/Tool Definition", fileName = "Tool_")]
     public sealed class ToolDefinition : ScriptableObject
     {
-        [Tooltip("For logs and debugging only.")]
+       [Tooltip("Readable name for logs and object names. Never used to find the behaviour.")]
         public string id;
 
         public string label;

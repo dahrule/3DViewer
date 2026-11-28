@@ -8,7 +8,7 @@ namespace Viewer.Tools.Mock
     /// consumes a press, so the user can still pan, rotate and zoom while it is open.
     /// The logs make the tool lifecycle and the input routing visible in the Console.
     /// </summary>
-    public sealed class MockTool : ITool
+    public sealed class MockTool : ITool, IHasMessage
     {
         private readonly string _logPrefix;
 
