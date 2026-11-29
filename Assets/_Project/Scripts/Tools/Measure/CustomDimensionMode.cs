@@ -94,7 +94,7 @@ namespace Viewer.Tools.Measure
             if (_step == Step.WaitingForSecondPoint)
             {
                 _secondPointLocal = pointLocal;
-                _currentVisual.ShowBothPoints(_firstPointLocal, _secondPointLocal);
+                _currentVisual.ShowBothPoints(_firstPointLocal, _secondPointLocal, DistanceInMillimetres());
                 _step = Step.DraggingSecondPoint;
                 Debug.Log("[Custom] Second point started.");
                 return true;
@@ -122,7 +122,7 @@ namespace Viewer.Tools.Measure
             else if (_step == Step.DraggingSecondPoint)
             {
                 _secondPointLocal = pointLocal;
-                _currentVisual.ShowBothPoints(_firstPointLocal, _secondPointLocal);
+                _currentVisual.ShowBothPoints(_firstPointLocal, _secondPointLocal, DistanceInMillimetres());
 
             }
             // Not logged: it runs every frame the mouse moves.
@@ -176,6 +176,7 @@ namespace Viewer.Tools.Measure
         private MeasurementVisual CreateVisual()
         {
             MeasurementVisual visual = Object.Instantiate(_visualPrefab, _model.transform);
+             visual.Initialise(_camera);
             visual.transform.localPosition = Vector3.zero;
             visual.transform.localRotation = Quaternion.identity;
             visual.transform.localScale = Vector3.one;
