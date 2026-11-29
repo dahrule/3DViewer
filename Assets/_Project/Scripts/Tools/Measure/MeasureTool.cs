@@ -84,7 +84,7 @@ namespace Viewer.Tools.Measure
         // Opening the tool always starts in the first mode (Custom).
         public void Enter()
         {
-            SelectMode(_modeDefinitions[0]);
+            SelectMode(_modeDefinitions[0]); //default mode is first in modes array.
         }
 
         // Closing the tool closes the active mode, which cancels its unfinished work.

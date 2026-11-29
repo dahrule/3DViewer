@@ -45,6 +45,8 @@ namespace Viewer.Bootstrap
         [Header("Tuning")]
         [SerializeField] private NavigationSettings navigationSettings = new();
 
+        [SerializeField] private float modelUnitsToMillimetres = 1000f;
+        
         private InputRouter _input;
 
         // Start, not Awake: every scene object has run its own Awake by now.
@@ -54,6 +56,7 @@ namespace Viewer.Bootstrap
             // the camera frames the model's bounds, and the pivot starts at their centre.
             var reset = new ViewerReset();
             modelRoot.Init(reset);
+            Debug.Log("Model size in Unity units: " + modelRoot.StartBounds.size);
             cameraRig.Init(reset, modelRoot.StartBounds, navigationSettings.framingPadding);
             pivotMarker.Hide();
 
@@ -94,10 +97,16 @@ namespace Viewer.Bootstrap
                 return measureTool;
             }
 
-            IMeasureMode CreateMeasureMode(ModeDefinition mode) => mode switch
+            IMeasureMode CreateMeasureMode(ModeDefinition mode)
             {
-                // Part 5 adds: CustomModeDefinition custom => new CustomDimensionMode(...),
-                _ => new MockMeasureMode(mode)
+                switch (mode)
+                {
+                    case CustomModeDefinition:
+                        return new CustomDimensionMode(cameraRig, modelRoot, modelUnitsToMillimetres);
+                    default:
+                        return new MockMeasureMode(mode);
+                }
+
             };
         }
 
