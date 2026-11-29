@@ -4,18 +4,28 @@ using Viewer.Core;
 
 namespace Viewer.Navigation
 {
-    /// <summary>
-    /// Sits on the empty parent of the B1007 model. Rotation turns this transform, never the camera.
-    /// Measurements (Step 3) become its children, so they turn with the model for free.
-    /// </summary>
-    public sealed class ModelRoot : MonoBehaviour
+/// <summary>
+/// The model's handle, on the empty parent of B1007. 
+/// 1. It makes every part hittable (adds mesh colliders),
+/// 2. rotates the model around a pivot,
+/// 3. answers where a ray hits the model, and
+/// 4. restores the starting pose on Reset.
+/// Rotation turns the model, never the camera; measurements are its children, so they turn with it.
+/// </summary>
+    public class ModelRoot : MonoBehaviour
     {
-        private readonly List<Collider> _colliders = new List<Collider>();
+        /// <summary>
+    /// The model's colliders, collected once in Init. Raycast() tests only these, so it is fast
+    /// (no search on every call) and nothing else in the scene can be hit by mistake.
+    /// </summary>
+        private readonly List<Collider> _colliders = new();
         private Vector3 _startPosition;
         private Quaternion _startRotation;
         private ViewerReset _reset;
 
-        /// <summary>World-space bounds of the model in its starting pose.</summary>
+        /// <summary>World-space bounds of the model in its starting pose.
+        /// Framing the model, the first pivot and the zoom limit all use this stable value which doesn't change as the model rotates.
+        /// </summary>
         public Bounds StartBounds { get; private set; }
 
         public void Init(ViewerReset reset)

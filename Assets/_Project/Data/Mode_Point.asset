@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cfb27fe301a6d014a9e7f61e5b092ca6, type: 3}
+  m_Script: {fileID: 11500000, guid: 4a0ccc6c91ee5ae4c9984ad2e8925791, type: 3}
   m_Name: Mode_Point
   m_EditorClassIdentifier: 
   id: point
   label: Point
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 555a22552829a794a8fb7c8859c2b6f2, type: 3}

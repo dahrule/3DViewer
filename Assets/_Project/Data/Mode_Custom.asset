@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cfb27fe301a6d014a9e7f61e5b092ca6, type: 3}
+  m_Script: {fileID: 11500000, guid: 67b3d37a8c100e041889407148da0367, type: 3}
   m_Name: Mode_Custom
   m_EditorClassIdentifier: 
   id: custom
   label: Custom
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1332d636a1cbf5e4bb1e945a41f028d0, type: 3}

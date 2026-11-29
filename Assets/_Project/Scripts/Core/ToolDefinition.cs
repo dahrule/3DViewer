@@ -8,7 +8,7 @@ namespace Viewer.Core
     /// turn a real tool into a mock.
     /// </summary>
     [CreateAssetMenu(menuName = "Viewer/Tool Definition", fileName = "Tool_")]
-    public sealed class ToolDefinition : ScriptableObject
+    public class ToolDefinition : ScriptableObject
     {
        [Tooltip("Readable name for logs and object names. Never used to find the behaviour.")]
         public string id;

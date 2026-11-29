@@ -3,14 +3,12 @@ using UnityEngine;
 namespace Viewer.Core
 {
     /// <summary>
-    /// Data only: what the tool panel shows for one mode of a tool (e.g. Measure → Custom, Angle).
-    /// Code finds this mode's behaviour by the asset itself (dragged into the bootstrap),
-/// never by the id string.
+    /// What the tool panel needs from any mode: an id, a label and an icon.
+    /// Abstract: every mode asset belongs to a tool through a subclass (e.g. MeasureModeDefinition).
     /// </summary>
-    [CreateAssetMenu(menuName = "Viewer/Mode Definition", fileName = "Mode_")]
-    public sealed class ModeDefinition : ScriptableObject
+    public abstract class ModeDefinition : ScriptableObject
     {
-          [Tooltip("Readable name for logs and object names. Never used to find the behaviour.")]
+        [Tooltip("Readable name for logs and object names. Never used to find the behaviour.")]
         public string id;
 
         public string label;

@@ -5,7 +5,7 @@ namespace Viewer.Navigation
 {
     /// <summary>Tuning values, edited on ViewerBootstrap in the Inspector.</summary>
     [Serializable]
-    public sealed class NavigationSettings
+    public class NavigationSettings
     {
         [Tooltip("Degrees the model turns per pixel of mouse movement.")]
         public float rotateDegreesPerPixel = 0.3f;

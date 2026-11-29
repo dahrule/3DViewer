@@ -4,11 +4,17 @@ using Viewer.Core;
 namespace Viewer.Navigation
 {
     /// <summary>
-    /// Sits on the camera. The camera only pans and zooms; it never orbits, because rotation turns the model.
-    /// The camera's rotation in the scene decides the starting view direction; Init frames the model from there.
-    /// </summary>
+/// The camera's handle, on the Main Camera.
+/// 1. It frames the model at start (moves back far enough to see all of it, along the direction set in the scene),
+/// 2. pans the camera in its own plane and zooms it toward a target point,
+/// 3. turns screen positions into rays (through a pixel, or through the centre of the view), and
+/// 4. restores its starting position on Reset.
+/// It also answers two measurements for others: a point's depth in front of the camera,
+/// and how many world units one pixel covers at a given depth.
+/// The camera never orbits: rotation turns the model, not the camera.
+/// </summary>
     [RequireComponent(typeof(Camera))]
-    public sealed class CameraRig : MonoBehaviour
+    public class CameraRig : MonoBehaviour
     {
         private Vector3 _startPosition;
         private Quaternion _startRotation;

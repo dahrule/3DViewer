@@ -561,8 +561,8 @@ RectTransform:
   - {fileID: 1902182697}
   - {fileID: 1393179295}
   - {fileID: 88693689}
-  - {fileID: 1282701984}
   - {fileID: 867417711}
+  - {fileID: 1282701984}
   - {fileID: 2082218161}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2489,7 +2489,7 @@ GameObject:
   - component: {fileID: 1393179295}
   - component: {fileID: 1393179296}
   m_Layer: 5
-  m_Name: BottomBar
+  m_Name: NavigationBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2690,12 +2690,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d7d8fc04d4347734e87fd5cc09da1b55, type: 2}
   - {fileID: 11400000, guid: f228f9efc0982d84188d811b42a12e6e, type: 2}
   - {fileID: 11400000, guid: 5f0be3761d8ac9843bef9c33f156261f, type: 2}
-  measureToolDefinition: {fileID: 11400000, guid: d7d8fc04d4347734e87fd5cc09da1b55,
-    type: 2}
-  measureModes:
-  - {fileID: 11400000, guid: a3efdf92e9da3e443be598b54668637c, type: 2}
-  - {fileID: 11400000, guid: a8f6a10f4f3e3ff449877d8c84023ce8, type: 2}
-  - {fileID: 11400000, guid: 60c6a9f2aae7c1d45b48c122c330952a, type: 2}
   headerView: {fileID: 1902182698}
   navModeTabsView: {fileID: 1393179296}
   toolRailView: {fileID: 88693694}

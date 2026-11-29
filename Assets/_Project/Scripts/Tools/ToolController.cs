@@ -5,40 +5,62 @@ using Viewer.Core;
 namespace Viewer.Tools
 {
     /// <summary>
-    /// Knows which tool belongs to which rail entry and which one is open.
-    /// The one-open-at-a-time rule itself lives in ActiveSlot.
+    /// Knows which tool belongs to which rail entry, and keeps exactly one tool open.
+    /// Opening a tool closes the open one first, so the old tool can cancel its unfinished work.
     /// </summary>
-    public sealed class ToolController
+    public class ToolController
     {
-        private readonly Dictionary<ToolDefinition, ITool> _tools = new Dictionary<ToolDefinition, ITool>();
-        private readonly ActiveSlot<ITool> _slot = new ActiveSlot<ITool>();
+        private readonly Dictionary<ToolDefinition, ITool> _tools = new();
+        private ITool _current;
 
-        public ITool Current => _slot.Current;
-        public ToolDefinition CurrentDefinition { get; private set; }
-
-        /// <summary>Raised after the new tool has entered. Presenters update the rail and the panel from it.</summary>
-        public event Action<ToolDefinition, ITool> ToolChanged;
-
-        public ToolController()
+        /// <summary> Returns the open tool, or null if none is open.</summary>
+        public ITool Current
         {
-            _slot.Changed += tool => ToolChanged?.Invoke(CurrentDefinition, tool);
+            get { return _current; }
         }
 
-        public bool IsRegistered(ToolDefinition definition) => _tools.ContainsKey(definition);
+        public ToolDefinition CurrentDefinition { get; private set; }
 
-        public void Register(ToolDefinition definition, ITool tool) => _tools.Add(definition, tool);
+        /// <summary>Raised after the new tool has opened. Presenters update the rail and the panel from it.</summary>
+        public event Action<ToolDefinition, ITool> ToolChanged;
+
+        public void Register(ToolDefinition definition, ITool tool)
+        {
+            _tools.Add(definition, tool);
+        }
 
         public void Open(ToolDefinition definition)
         {
             // Clicking the tool that is already open does nothing.
-            if (definition == CurrentDefinition) return;
+            if (definition == CurrentDefinition)
+            {
+                return;
+            }
 
-            if (!_tools.TryGetValue(definition, out var tool))
-                throw new InvalidOperationException($"No tool registered for '{definition.id}'.");
+            ITool next;
+            if (!_tools.TryGetValue(definition, out next))
+            {
+                throw new InvalidOperationException("No tool registered for '" + definition.id + "'.");
+            }
 
-            // Set before Activate, so ToolChanged listeners already see the new definition.
+            // 1. Close the old tool first, so it cancels its unfinished work.
+            if (_current != null)
+            {
+                _current.Exit();
+            }
+
+            // 2. Switch.
             CurrentDefinition = definition;
-            _slot.Activate(tool);
+            _current = next;
+
+            // 3. Open the new tool.
+            _current.Enter();
+
+            // 4. Tell the UI.
+            if (ToolChanged != null)
+            {
+                ToolChanged(CurrentDefinition, _current);
+            }
         }
     }
 }

@@ -13,7 +13,7 @@ namespace Viewer.InputRouting
     /// so one press can never both place a measure point and move the view.
     /// Plain C#: ViewerBootstrap calls Tick() from its Update.
     /// </summary>
-    public sealed class InputRouter : IDisposable
+    public class InputRouter : IDisposable
     {
         private enum GestureOwner
         {
@@ -79,7 +79,10 @@ namespace Viewer.InputRouting
             _lastPosition = position;
         }
 
-        public void Dispose() => _map.Disable();
+        public void Dispose()
+        {
+           _map.Disable(); 
+        } 
 
         private void BeginGesture(Vector2 position)
         {
