@@ -99,10 +99,12 @@ namespace Viewer.Bootstrap
 
             IMeasureMode CreateMeasureMode(ModeDefinition mode)
             {
+                
                 switch (mode)
                 {
-                    case CustomModeDefinition:
-                        return new CustomDimensionMode(cameraRig, modelRoot, modelUnitsToMillimetres);
+                    case CustomModeDefinition custom:
+                        return new CustomDimensionMode(cameraRig, modelRoot, modelUnitsToMillimetres, custom.visualPrefab);
+                    
                     default:
                         return new MockMeasureMode(mode);
                 }

@@ -7,5 +7,7 @@ namespace Viewer.Tools.Measure
     [CreateAssetMenu(menuName = "Viewer/Custom Mode Definition", fileName = "Mode_Custom")]
     public sealed class CustomModeDefinition : MeasureModeDefinition
     {
+        [Tooltip("The prefab created for each measurement: line, end dots (and label from step c).")]
+        public MeasurementVisual visualPrefab;
     }
 }

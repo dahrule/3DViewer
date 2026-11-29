@@ -26,16 +26,19 @@ namespace Viewer.Tools.Measure
         private readonly CameraRig _camera;
         private readonly ModelRoot _model;
         private readonly float _unitsToMillimetres;
+        private readonly MeasurementVisual _visualPrefab;
 
         private Step _step = Step.WaitingForFirstPoint;
         private Vector3 _firstPointLocal;    // in ModelRoot's local space
         private Vector3 _secondPointLocal;   // in ModelRoot's local space
-
-        public CustomDimensionMode(CameraRig camera, ModelRoot model, float unitsToMillimetres)
+        private MeasurementVisual _currentVisual;  // the measurement in progress; null when none
+        
+        public CustomDimensionMode(CameraRig camera, ModelRoot model, float unitsToMillimetres, MeasurementVisual visualPrefab)
         {
             _camera = camera;
             _model = model;
             _unitsToMillimetres = unitsToMillimetres;
+            _visualPrefab = visualPrefab;
         }
 
         public void Enter()
@@ -47,8 +50,11 @@ namespace Viewer.Tools.Measure
         // Closing the tool or switching mode: cancel an unfinished measurement, keep finished ones.
         public void Exit()
         {
-            if (_step != Step.WaitingForFirstPoint)
+            //Destroy visual on the scene if it exists, and reset the step to waiting for first point.
+            if (_currentVisual != null)
             {
+                Object.Destroy(_currentVisual.gameObject);
+                _currentVisual = null;
                 Debug.Log("[Custom] Exit: unfinished measurement cancelled.");
             }
             else
@@ -78,6 +84,8 @@ namespace Viewer.Tools.Measure
             if (_step == Step.WaitingForFirstPoint)
             {
                 _firstPointLocal = pointLocal;
+                _currentVisual = CreateVisual();
+                _currentVisual.ShowFirstPoint(_firstPointLocal);
                 _step = Step.DraggingFirstPoint;
                 Debug.Log("[Custom] First point started.");
                 return true;
@@ -86,6 +94,7 @@ namespace Viewer.Tools.Measure
             if (_step == Step.WaitingForSecondPoint)
             {
                 _secondPointLocal = pointLocal;
+                _currentVisual.ShowBothPoints(_firstPointLocal, _secondPointLocal);
                 _step = Step.DraggingSecondPoint;
                 Debug.Log("[Custom] Second point started.");
                 return true;
@@ -107,10 +116,14 @@ namespace Viewer.Tools.Measure
             if (_step == Step.DraggingFirstPoint)
             {
                 _firstPointLocal = pointLocal;
+                _currentVisual.ShowFirstPoint(_firstPointLocal);
+
             }
             else if (_step == Step.DraggingSecondPoint)
             {
                 _secondPointLocal = pointLocal;
+                _currentVisual.ShowBothPoints(_firstPointLocal, _secondPointLocal);
+
             }
             // Not logged: it runs every frame the mouse moves.
         }
@@ -126,8 +139,14 @@ namespace Viewer.Tools.Measure
 
             if (_step == Step.DraggingSecondPoint)
             {
-                Debug.Log("[Custom] Measurement finished: " + DistanceInMillimetres().ToString("0") + " mm.");
+                float distance = DistanceInMillimetres();
+                
+                // The visual stays under ModelRoot; it is no longer "in progress", so Exit won't delete it.
+                _currentVisual = null;
+                
                 _step = Step.WaitingForFirstPoint;
+
+                Debug.Log("[Custom] Measurement finished: " + DistanceInMillimetres().ToString("0") + " mm.");
             }
         }
 
@@ -154,11 +173,24 @@ namespace Viewer.Tools.Measure
             return true;
         }
 
+        private MeasurementVisual CreateVisual()
+        {
+            MeasurementVisual visual = Object.Instantiate(_visualPrefab, _model.transform);
+            visual.transform.localPosition = Vector3.zero;
+            visual.transform.localRotation = Quaternion.identity;
+            visual.transform.localScale = Vector3.one;
+            visual.name = "Measurement";
+            return visual;
+        }
+
+
         private float DistanceInMillimetres()
         {
             Vector3 firstWorld = _model.transform.TransformPoint(_firstPointLocal);
             Vector3 secondWorld = _model.transform.TransformPoint(_secondPointLocal);
             return Vector3.Distance(firstWorld, secondWorld) * _unitsToMillimetres;
         }
+
+        
     }
 }

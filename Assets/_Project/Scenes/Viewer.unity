@@ -3500,6 +3500,7 @@ MonoBehaviour:
     minZoomDistance: 0.05
     maxZoomDistanceFactor: 10
     framingPadding: 1.1
+  modelUnitsToMillimetres: 1000
 --- !u!4 &1421087083
 Transform:
   m_ObjectHideFlags: 0

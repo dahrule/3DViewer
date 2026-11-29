@@ -15,3 +15,5 @@ MonoBehaviour:
   id: custom
   label: Custom
   icon: {fileID: 21300000, guid: 1332d636a1cbf5e4bb1e945a41f028d0, type: 3}
+  visualPrefab: {fileID: 5005074242664528280, guid: cd4bac763252feb40806d77e50e9024b,
+    type: 3}
