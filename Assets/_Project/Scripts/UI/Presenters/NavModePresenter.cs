@@ -12,6 +12,7 @@ namespace Viewer.UI.Presenters
         public NavModePresenter(NavModeTabsView view, NavigationController navigation)
         {
             view.ModeClicked += navigation.SetMode;
+            view.QuickRotateClicked += navigation.RotateModelBy;     
             navigation.ModeChanged += view.SetSelected;
             view.SetSelected(navigation.Mode);
         }

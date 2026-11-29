@@ -20,6 +20,11 @@ namespace Viewer.UI.Views
         private void Awake()
         {
             resetButton.onClick.AddListener(() => ResetClicked?.Invoke());
+            DisableButtons();
+        }
+
+        private void DisableButtons()
+        {
             foreach (var button in disabledButtons) button.interactable = false;
         }
     }

@@ -64,7 +64,7 @@ namespace Viewer.Bootstrap
                 [NavMode.Move] = new PanDrag(cameraRig, pivot, modelRoot),
                 [NavMode.Rotate] = new RotateDrag(modelRoot, pivot, cameraRig, pivotMarker, navigationSettings)
             };
-            var navigation = new NavigationController(dragBehaviours, NavMode.Move,
+            var navigation = new NavigationController(dragBehaviours, NavMode.Rotate,
                 cameraRig, modelRoot, pivot, navigationSettings);
 
             // Every rail asset gets exactly one tool, chosen by the asset's type.

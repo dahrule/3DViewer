@@ -8,7 +8,7 @@ namespace Viewer.Navigation
     /// Receives the input no tool consumed. A left drag goes to the drag strategy for the current mode;
     /// the scroll wheel always zooms.
     /// </summary>
-    public sealed class NavigationController
+    public class NavigationController
     {
         private readonly IReadOnlyDictionary<NavMode, IDragBehaviour> _dragBehaviours;
         private readonly CameraRig _camera;
@@ -79,6 +79,16 @@ namespace Viewer.Navigation
             // out by n notches exactly undoes zooming in by n.
             var distanceScale = Mathf.Pow(1f - _settings.zoomStep, notches);
             _camera.DollyTowards(target, distanceScale, _settings.minZoomDistance, _maxZoomDistance);
+        }
+
+        /// <summary>
+        /// Turns the model by a fixed angle around the automatic pivot (the quick-rotate buttons).
+        /// Uses the same pivot rule as a rotate drag, so the model turns around what the user is looking at.
+        /// </summary>
+        public void RotateModelBy(Vector3 axis, float degrees)
+        {
+            _pivot.Recompute();
+            _model.RotateAround(_pivot.Pivot, axis, degrees);
         }
     }
 }

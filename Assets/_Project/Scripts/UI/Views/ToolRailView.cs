@@ -11,11 +11,11 @@ namespace Viewer.UI.Views
     /// </summary>
     public sealed class ToolRailView : MonoBehaviour
     {
-        [SerializeField] private ToolButtonView buttonPrefab;
+        [SerializeField] private ButtonView buttonPrefab;
         [SerializeField] private Transform buttonContainer;
 
-        private readonly Dictionary<ToolDefinition, ToolButtonView> _buttons =
-            new Dictionary<ToolDefinition, ToolButtonView>();
+        private readonly Dictionary<ToolDefinition, ButtonView> _buttons =
+            new Dictionary<ToolDefinition, ButtonView>();
 
         public event Action<ToolDefinition> ToolClicked;
 

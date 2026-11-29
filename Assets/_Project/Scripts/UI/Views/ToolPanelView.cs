@@ -11,11 +11,11 @@ namespace Viewer.UI.Views
     /// </summary>
     public sealed class ToolPanelView : MonoBehaviour
     {
-        [SerializeField] private ToolButtonView buttonPrefab;
+        [SerializeField] private ButtonView buttonPrefab;
         [SerializeField] private Transform buttonContainer;
 
-        private readonly Dictionary<ModeDefinition, ToolButtonView> _buttons =
-            new Dictionary<ModeDefinition, ToolButtonView>();
+        private readonly Dictionary<ModeDefinition, ButtonView> _buttons =
+            new Dictionary<ModeDefinition, ButtonView>();
 
         public event Action<ModeDefinition> ModeClicked;
 

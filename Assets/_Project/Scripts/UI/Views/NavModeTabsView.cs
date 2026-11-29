@@ -1,39 +1,89 @@
 using System;
 using UnityEngine;
-using UnityEngine.UI;
 using Viewer.Navigation;
+using UnityEngine.UI;
+
 
 namespace Viewer.UI.Views
 {
     /// <summary>
-    /// The Move / Rotate tabs at the bottom. Reports which tab was clicked; shows whichever mode
-    /// the presenter tells it to. It never changes its own highlight on click.
+    /// The bottom bar: the Move / Rotate tabs and the quick-rotate buttons.
+    /// It reports clicks and shows whichever mode the presenter tells it to.
+    /// It never changes its own highlight on click, and it never rotates anything itself.
     /// </summary>
-    public sealed class NavModeTabsView : MonoBehaviour
+    public class NavModeTabsView : MonoBehaviour
     {
-        [SerializeField] private Button moveButton;
-        [SerializeField] private Button rotateButton;
+        /// <summary>One quick-rotate button and the rotation it stands for, set up in the Inspector.</summary>
+        [Serializable]
+        public struct QuickRotation
+        {
+            public ButtonView button;
+            [Tooltip("World axis to turn around, e.g. (0, 1, 0) for Y.")]
+            public Vector3 axis;
+            public float degrees;
+        }
 
-        [Tooltip("The light-blue background shown behind the selected tab.")]
-        [SerializeField] private GameObject moveSelected;
-        [SerializeField] private GameObject rotateSelected;
+        [SerializeField] private ButtonView moveButton;
+        [SerializeField] private ButtonView rotateButton;
 
-        [Tooltip("90° Y, 90° X, 180° Z: not named in the PDF, so shown disabled.")]
+        [Tooltip("90° Y, 90° X, 180° Z: each button with its axis and angle.")]
+        [SerializeField] private QuickRotation[] quickRotations = new QuickRotation[0];
+
         [SerializeField] private Button[] disabledButtons = Array.Empty<Button>();
 
         public event Action<NavMode> ModeClicked;
+        public event Action<Vector3, float> QuickRotateClicked;
 
         private void Awake()
         {
-            moveButton.onClick.AddListener(() => ModeClicked?.Invoke(NavMode.Move));
-            rotateButton.onClick.AddListener(() => ModeClicked?.Invoke(NavMode.Rotate));
-            foreach (var button in disabledButtons) button.interactable = false;
+            moveButton.Clicked += OnMoveClicked;
+            rotateButton.Clicked += OnRotateClicked;
+
+            foreach (QuickRotation rotation in quickRotations)
+            {
+                QuickRotation current = rotation;   // this button's own copy, used when it's clicked
+                current.button.Clicked += delegate
+                {
+                    OnQuickRotateClicked(current);
+                };
+            }
+
+            DisableButtons();
         }
 
         public void SetSelected(NavMode mode)
         {
-            moveSelected.SetActive(mode == NavMode.Move);
-            rotateSelected.SetActive(mode == NavMode.Rotate);
+            moveButton.SetSelected(mode == NavMode.Move);
+            rotateButton.SetSelected(mode == NavMode.Rotate);
+        }
+
+        private void OnMoveClicked()
+        {
+            if (ModeClicked != null)
+            {
+                ModeClicked(NavMode.Move);
+            }
+        }
+
+        private void OnRotateClicked()
+        {
+            if (ModeClicked != null)
+            {
+                ModeClicked(NavMode.Rotate);
+            }
+        }
+
+        private void OnQuickRotateClicked(QuickRotation rotation)
+        {
+            if (QuickRotateClicked != null)
+            {
+                QuickRotateClicked(rotation.axis, rotation.degrees);
+            }
+        }
+
+        private void DisableButtons()
+        {
+            foreach (var button in disabledButtons) button.interactable = false;
         }
     }
 }
