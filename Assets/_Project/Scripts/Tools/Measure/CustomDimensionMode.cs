@@ -1,5 +1,6 @@
 using UnityEngine;
 using Viewer.Navigation;
+using Viewer.Tools.Snapping;
 
 namespace Viewer.Tools.Measure
 {
@@ -12,7 +13,7 @@ namespace Viewer.Tools.Measure
     /// 4. cancels an unfinished measurement on Exit (closing the tool or switching mode); finished ones stay.
     /// Points are stored in ModelRoot's local space, so they stay attached when the model rotates.
     /// </summary>
-    public sealed class CustomDimensionMode : IMeasureMode
+    public class CustomDimensionMode : IMeasureMode
     {
         // The steps of one measurement, ordered.
         private enum Step
@@ -27,18 +28,20 @@ namespace Viewer.Tools.Measure
         private readonly ModelRoot _model;
         private readonly float _unitsToMillimetres;
         private readonly MeasurementVisual _visualPrefab;
+        private readonly SnapService _snap;
 
         private Step _step = Step.WaitingForFirstPoint;
         private Vector3 _firstPointLocal;    // in ModelRoot's local space
         private Vector3 _secondPointLocal;   // in ModelRoot's local space
         private MeasurementVisual _currentVisual;  // the measurement in progress; null when none
         
-        public CustomDimensionMode(CameraRig camera, ModelRoot model, float unitsToMillimetres, MeasurementVisual visualPrefab)
+        public CustomDimensionMode(CameraRig camera, ModelRoot model, float unitsToMillimetres, MeasurementVisual visualPrefab, SnapService snap)
         {
             _camera = camera;
             _model = model;
             _unitsToMillimetres = unitsToMillimetres;
             _visualPrefab = visualPrefab;
+            _snap = snap;
         }
 
         public void Enter()
@@ -161,18 +164,17 @@ namespace Viewer.Tools.Measure
         /// </summary>
         private bool TryFindPoint(Vector2 screenPosition, out Vector3 pointLocal)
         {
-            RaycastHit hit;
-            if (!_model.Raycast(_camera.ScreenRay(screenPosition), out hit))
+            SnapResult snap;
+            if (!_snap.TrySnap(screenPosition, out snap))
             {
                 pointLocal = Vector3.zero;
                 return false;
             }
 
             // Store it relative to the model, so it stays attached when the model rotates.
-            pointLocal = _model.transform.InverseTransformPoint(hit.point);
+            pointLocal = _model.transform.InverseTransformPoint(snap.Point);
             return true;
         }
-
         private MeasurementVisual CreateVisual()
         {
             MeasurementVisual visual = Object.Instantiate(_visualPrefab, _model.transform);

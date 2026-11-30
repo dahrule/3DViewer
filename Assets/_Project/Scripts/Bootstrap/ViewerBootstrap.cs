@@ -9,6 +9,7 @@ using Viewer.Tools.Measure;
 using Viewer.Tools.Mock;
 using Viewer.UI.Presenters;
 using Viewer.UI.Views;
+using Viewer.Tools.Snapping;
 
 namespace Viewer.Bootstrap
 {
@@ -61,7 +62,8 @@ namespace Viewer.Bootstrap
             pivotMarker.Hide();
 
             var pivot = new PivotService(cameraRig, modelRoot, reset);
-
+            var snap = new SnapService(modelRoot, cameraRig);
+            
             var dragBehaviours = new Dictionary<NavMode, IDragBehaviour>
             {
                 [NavMode.Move] = new PanDrag(cameraRig, pivot, modelRoot),
@@ -103,7 +105,7 @@ namespace Viewer.Bootstrap
                 switch (mode)
                 {
                     case CustomModeDefinition custom:
-                        return new CustomDimensionMode(cameraRig, modelRoot, modelUnitsToMillimetres, custom.visualPrefab);
+                        return new CustomDimensionMode(cameraRig, modelRoot, modelUnitsToMillimetres, custom.visualPrefab, snap);
                     
                     default:
                         return new MockMeasureMode(mode);
