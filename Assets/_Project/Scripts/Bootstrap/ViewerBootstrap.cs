@@ -48,6 +48,7 @@ namespace Viewer.Bootstrap
 
         [SerializeField] private float modelUnitsToMillimetres = 1000f;
         
+        [SerializeField] private SnapSettings snapSettings = new SnapSettings();
         private InputRouter _input;
 
         // Start, not Awake: every scene object has run its own Awake by now.
@@ -62,7 +63,7 @@ namespace Viewer.Bootstrap
             pivotMarker.Hide();
 
             var pivot = new PivotService(cameraRig, modelRoot, reset);
-            var snap = new SnapService(modelRoot, cameraRig);
+            var snap = new SnapService(modelRoot, cameraRig, snapSettings);
             
             var dragBehaviours = new Dictionary<NavMode, IDragBehaviour>
             {
