@@ -44,8 +44,17 @@ namespace Viewer.Tools.Snapping
                 DrawFeatures(features, hit.collider.transform);
             }
 
-            
+            // 1. A corner of the hit part near the pointer wins.
+            Vector3 corner;
+            if (features != null && TrySnapToCorner(features, hit.collider.transform, screenPosition, out corner))
+            {
+                result = new SnapResult(corner, SnapKind.Corner, hit.collider);
+                return true;
+            }
 
+            // 2. 4d adds: else, if an edge of the hit part is near the pointer, snap onto it.
+
+            // 3. Otherwise, the surface under the pointer.
             result = new SnapResult(hit.point, SnapKind.Surface, hit.collider);
             
             Debug.Log("[Snap] " + result.Kind + " on " + result.Part.name);
@@ -91,7 +100,79 @@ namespace Viewer.Tools.Snapping
             return null;
         }
 
-        // Debug only: edges in yellow, corners as small cyan crosses, for one frame.
+        /// <summary>
+        /// The visible corner closest to the pointer on screen, if one is within the snap radius.
+        /// Distances are measured in screen pixels, so snapping feels the same at any zoom.
+        /// </summary>
+        private bool TrySnapToCorner(MeshFeatures features, Transform part, Vector2 screenPosition, out Vector3 bestCorner)
+        {
+            bestCorner = Vector3.zero;
+            bool found = false;
+            float bestDistance = _settings.radiusPixels;
+
+            foreach (Vector3 cornerLocal in features.Corners)
+            {
+                Vector3 corner = part.TransformPoint(cornerLocal);
+                Vector3 onScreen = _camera.Camera.WorldToScreenPoint(corner);
+
+                // z is the distance in front of the camera; a corner behind the camera can't be snapped to.
+                if (onScreen.z <= 0f)
+                {
+                    continue;
+                }
+
+                float distance = Vector2.Distance(screenPosition, new Vector2(onScreen.x, onScreen.y));
+                if (distance > bestDistance)
+                {
+                    continue;
+                }
+
+                // Close enough on screen, but is it hidden behind the model? Only checked for these few candidates.
+                if (!IsVisible(corner))
+                {
+                    continue;
+                }
+
+                bestCorner = corner;
+                bestDistance = distance;
+                found = true;
+            }
+
+            if (found && _settings.drawDebug)
+            {
+                DrawCross(bestCorner, 20f, Color.green);
+            }
+
+            return found;
+        }
+
+
+        /// <summary>
+        /// True if nothing of the model is between the camera and this point.
+        /// The point lies on the model's surface, so the ray is allowed to hit it right at (or just before) the point.
+        /// </summary>
+        private bool IsVisible(Vector3 point)
+        {
+            Vector3 fromCamera = point - _camera.Position;
+            float distance = fromCamera.magnitude;
+            if (distance < 1e-5f)
+            {
+                return true;
+            }
+
+            RaycastHit hit;
+            if (!_model.Raycast(new Ray(_camera.Position, fromCamera / distance), out hit))
+            {
+                return true;
+            }
+
+            // A small allowance for the surface the point sits on (rounding, and faces meeting at the point).
+            float allowance = 0.001f + distance * 0.002f;
+            return hit.distance >= distance - allowance;
+        }
+
+
+         // Debug only: edges in yellow, corners as small cyan crosses, for one frame.
         // Visible in the Scene view, and in the Game view when its Gizmos button is on.
         private void DrawFeatures(MeshFeatures features, Transform part)
         {
@@ -109,7 +190,16 @@ namespace Viewer.Tools.Snapping
                 Debug.DrawLine(corner - Vector3.forward * size, corner + Vector3.forward * size, Color.cyan);
             }
         }
-    }
 
-    
+        // Debug only: a small 3D cross of a fixed size on screen.
+        private void DrawCross(Vector3 point, float pixels, Color colour)
+        {
+            float size = pixels * _camera.WorldUnitsPerPixelAt(Mathf.Max(_camera.DepthOf(point), 0.001f));
+            Debug.DrawLine(point - Vector3.right * size, point + Vector3.right * size, colour);
+            Debug.DrawLine(point - Vector3.up * size, point + Vector3.up * size, colour);
+            Debug.DrawLine(point - Vector3.forward * size, point + Vector3.forward * size, colour);
+        }
+
+
+    }
 }
