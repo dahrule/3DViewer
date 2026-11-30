@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a0ccc6c91ee5ae4c9984ad2e8925791, type: 3}
+  m_Name: Mode_Settings
+  m_EditorClassIdentifier: 
+  id: settings
+  label: Settings
+  icon: {fileID: 21300000, guid: ab3eee48270ff7e45b9c949be15e890d, type: 3}
