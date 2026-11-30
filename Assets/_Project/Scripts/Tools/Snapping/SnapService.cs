@@ -52,13 +52,17 @@ namespace Viewer.Tools.Snapping
                 return true;
             }
 
-            // 2. 4d adds: else, if an edge of the hit part is near the pointer, snap onto it.
+            // 2. Else, a point on an edge of the hit part near the pointer.
+            Vector3 edgePoint;
+            if (features != null && TrySnapToEdge(features, hit.collider.transform, screenPosition, ray, out edgePoint))
+            {
+                result = new SnapResult(edgePoint, SnapKind.Edge, hit.collider);
+                return true;
+            }
 
             // 3. Otherwise, the surface under the pointer.
-            result = new SnapResult(hit.point, SnapKind.Surface, hit.collider);
-            
+            result = new SnapResult(hit.point, SnapKind.Surface, hit.collider); 
             Debug.Log("[Snap] " + result.Kind + " on " + result.Part.name);
-            
             return true;
         }
 
@@ -146,6 +150,54 @@ namespace Viewer.Tools.Snapping
             return found;
         }
 
+        /// <summary>
+        /// The visible point on an edge closest to the pointer, if one is within the snap radius on screen.
+        /// For each edge, the point used is the one closest to the pointer's ray in 3D, so it sits exactly
+        /// under the pointer even along long edges seen in perspective.
+        /// </summary>
+        private bool TrySnapToEdge(MeshFeatures features, Transform part, Vector2 screenPosition, Ray ray,
+            out Vector3 bestPoint)
+        {
+            bestPoint = Vector3.zero;
+            bool found = false;
+            float bestDistance = _settings.radiusPixels;
+
+            foreach (FeatureEdge edge in features.Edges)
+            {
+                Vector3 start = part.TransformPoint(edge.Start);
+                Vector3 end = part.TransformPoint(edge.End);
+                Vector3 point = ClosestPointOnSegmentToRay(start, end, ray);
+
+                Vector3 onScreen = _camera.Camera.WorldToScreenPoint(point);
+                if (onScreen.z <= 0f)
+                {
+                    continue;
+                }
+
+                float distance = Vector2.Distance(screenPosition, new Vector2(onScreen.x, onScreen.y));
+                if (distance > bestDistance)
+                {
+                    continue;
+                }
+
+                if (!IsVisible(point))
+                {
+                    continue;
+                }
+
+                bestPoint = point;
+                bestDistance = distance;
+                found = true;
+            }
+
+            if (found && _settings.drawDebug)
+            {
+                DrawCross(bestPoint, 20f, Color.magenta);
+            }
+
+            return found;
+        }
+
 
         /// <summary>
         /// True if nothing of the model is between the camera and this point.
@@ -169,6 +221,44 @@ namespace Viewer.Tools.Snapping
             // A small allowance for the surface the point sits on (rounding, and faces meeting at the point).
             float allowance = 0.001f + distance * 0.002f;
             return hit.distance >= distance - allowance;
+        }
+
+        /// <summary>
+        /// The point on the segment start-end that comes closest to the ray.
+        /// Standard closest-points-between-two-lines maths, with the answer kept within the segment.
+        /// </summary>
+        private static Vector3 ClosestPointOnSegmentToRay(Vector3 start, Vector3 end, Ray ray)
+        {
+            Vector3 segment = end - start;
+            Vector3 fromStart = ray.origin - start;
+
+            float rayDotSegment = Vector3.Dot(ray.direction, segment);
+            float segmentLengthSquared = Vector3.Dot(segment, segment);
+            float rayDotFromStart = Vector3.Dot(ray.direction, fromStart);
+            float segmentDotFromStart = Vector3.Dot(segment, fromStart);
+
+            if (segmentLengthSquared < 1e-12f)
+            {
+                return start;   // a zero-length edge
+            }
+
+            // The ray's direction has length 1, so the "ray dot ray" term is 1.
+            float denominator = segmentLengthSquared - rayDotSegment * rayDotSegment;
+
+            float alongSegment;
+            if (denominator < 1e-9f)
+            {
+                // Ray and edge are parallel: every point is equally close; use the one level with the ray's start.
+                alongSegment = segmentDotFromStart / segmentLengthSquared;
+            }
+            else
+            {
+                alongSegment = (segmentDotFromStart - rayDotSegment * rayDotFromStart) / denominator;
+            }
+
+            // 0 = the edge's start, 1 = its end. Outside that range means beyond the edge: clamp to the nearest end.
+            alongSegment = Mathf.Clamp01(alongSegment);
+            return start + segment * alongSegment;
         }
 
 
